@@ -40,7 +40,7 @@ namespace gautier.rss.data
              *          The UI version of this program will not have these requirements since RSS feed configuration will be
              *             driven by a UI screen and not subject to self-sustained start-up automation as is the case here.
              */
-            foreach (var FeedInfo in feedInfos)
+            foreach (Feed? FeedInfo in feedInfos)
             {
                 string FeedFilePath = FeedFileUtil.GetRSSXmlFeedFilePath(feedSaveDirectoryPath, FeedInfo);
                 /*
@@ -59,7 +59,7 @@ namespace gautier.rss.data
                  * This should be overriden however when the logic shows a feed was already
                  *   accessed over the network within the upper time limit of 60 minutes.
                  */
-                bool ShouldCacheFileBeCreated = (File.Exists(FeedFilePath) == false);
+                bool ShouldCacheFileBeCreated = File.Exists(FeedFilePath) == false;
 
                 /*
                  * An RSS feed database table entry exists and should be used to determine
@@ -114,7 +114,7 @@ namespace gautier.rss.data
         {
             SortedList<string, List<FeedArticle>> Feeds = TransformXmlFeedToFeedArticles(feedSaveDirectoryPath, feeds);
 
-            foreach (var FeedInfo in feeds)
+            foreach (Feed? FeedInfo in feeds)
             {
                 if (Feeds.ContainsKey(FeedInfo.FeedName) == false)
                 {
@@ -129,12 +129,12 @@ namespace gautier.rss.data
 
         public static string WriteRSSArticlesToFile(string feedSaveDirectoryPath, Feed feed, List<FeedArticle> articles)
         {
-            StringBuilder RSSFeedFileOutput = new ();
+            StringBuilder RSSFeedFileOutput = new();
             string NormalizedFeedFilePath = FeedFileUtil.GetRSSTabDelimitedFeedFilePath(feedSaveDirectoryPath, feed);
 
-            using (StreamWriter RSSFeedFile = new (NormalizedFeedFilePath, false))
+            using (StreamWriter RSSFeedFile = new(NormalizedFeedFilePath, false))
             {
-                foreach (var Article in articles)
+                foreach (FeedArticle? Article in articles)
                 {
                     string HeadlineText = Article.HeadlineText;
                     string ArticleSummary = Article.ArticleSummary;
@@ -161,9 +161,9 @@ namespace gautier.rss.data
 
         public static SortedList<string, List<FeedArticle>> TransformXmlFeedToFeedArticles(string feedSaveDirectoryPath, Feed[] feeds)
         {
-            SortedList<string, List<FeedArticle>> FeedArticles = new ();
+            SortedList<string, List<FeedArticle>> FeedArticles = new();
 
-            foreach (var FeedInfo in feeds)
+            foreach (Feed? FeedInfo in feeds)
             {
                 List<FeedArticle> Articles = TransformXmlFeedToFeedArticles(feedSaveDirectoryPath, FeedInfo);
                 FeedArticles[FeedInfo.FeedName] = Articles;
@@ -174,11 +174,11 @@ namespace gautier.rss.data
 
         public static List<FeedArticle> TransformXmlFeedToFeedArticles(string feedSaveDirectoryPath, Feed feed)
         {
-            List<FeedArticle> Articles = new ();
+            List<FeedArticle> Articles = new();
             string RSSFeedFilePath = FeedFileUtil.GetRSSXmlFeedFilePath(feedSaveDirectoryPath, feed);
             XFeed RSSFeed = RSSNetClient.CreateRSSXFeed(RSSFeedFilePath);
 
-            foreach (var RSSItem in RSSFeed.Articles)
+            foreach (XArticle? RSSItem in RSSFeed.Articles)
             {
                 FeedArticle FeedItem = CreateRSSFeedArticle(feed, RSSItem);
                 Articles.Add(FeedItem);
@@ -194,7 +194,7 @@ namespace gautier.rss.data
             DateTime ArticleDate;
             DateTime.TryParse(article.PublicationDate, out ArticleDate);
             string ArticleDateText = ArticleDate.ToString(_InvariantFormat.UniversalSortableDateTimePattern);
-            return new FeedArticle
+            return new()
             {
                 FeedName = feed.FeedName,
                 HeadlineText = article.Title,
@@ -202,16 +202,16 @@ namespace gautier.rss.data
                 ArticleText = ArticleText,
                 ArticleDate = ArticleDateText,
                 ArticleUrl = ArticleUrl,
-                RowInsertDateTime = DateTime.Now.ToString(_InvariantFormat.UniversalSortableDateTimePattern)
+                RowInsertDateTime = DateTime.Now.ToString(_InvariantFormat.UniversalSortableDateTimePattern),
             };
         }
 
         public static Feed[] GetStaticFeedInfos(string feedsFilePath)
         {
-            List<Feed> Feeds = new ();
-            SortedList<string, string> FeedByName = new ();
+            List<Feed> Feeds = new();
+            SortedList<string, string> FeedByName = new();
 
-            using (StreamReader FeedsReader = new (feedsFilePath))
+            using (StreamReader FeedsReader = new(feedsFilePath))
             {
                 while (FeedsReader.EndOfStream == false)
                 {
@@ -241,10 +241,10 @@ namespace gautier.rss.data
 
             foreach (string FeedName in FeedByName.Keys)
             {
-                Feed FeedEntry = new ()
+                Feed FeedEntry = new()
                 {
                     FeedName = FeedName,
-                    FeedUrl = FeedByName[FeedName]
+                    FeedUrl = FeedByName[FeedName],
                 };
                 Feeds.Add(FeedEntry);
             }

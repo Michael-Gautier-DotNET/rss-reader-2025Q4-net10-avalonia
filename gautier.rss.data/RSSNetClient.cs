@@ -30,7 +30,7 @@ namespace gautier.rss.data
                     DateTime RecentDateTime = DateTime.Now;
                     Console.WriteLine($"Feed: {feed.FeedName} | Feed Renewal Date: {FeedRenewalDateTime} vs Recent Date: {RecentDateTime}");
                     Console.WriteLine($"\t\tUpdate Frequency: {feed.RetrieveLimitHrs} Hrs | Retention Days: {feed.RetentionDays} | Last Retrieved: {LastRetrievedDateTime}");
-                    FeedIsEligibleForUpdate = (RecentDateTime > FeedRenewalDateTime);
+                    FeedIsEligibleForUpdate = RecentDateTime > FeedRenewalDateTime;
                 }
             }
 
@@ -45,8 +45,8 @@ namespace gautier.rss.data
             if (FeedCanBeUpdated)
             {
                 string Url = feed.FeedUrl;
-                RestClient HttpHandle = new (Url);
-                RestRequest HttpRequest = new ();
+                RestClient HttpHandle = new(Url);
+                RestRequest HttpRequest = new();
                 RestResponse HttpResponse = HttpHandle.Execute(HttpRequest);
                 string? Content = HttpResponse.Content;
 
@@ -78,12 +78,12 @@ namespace gautier.rss.data
 
         public static XFeed CreateRSSXFeed(string rssFeedFilePath)
         {
-            XFeed RSSFeed = new ();
+            XFeed RSSFeed = new();
             bool FeedFileExists = File.Exists(rssFeedFilePath);
 
             if (FeedFileExists)
             {
-                XFeedParser Parser = new ();
+                XFeedParser Parser = new();
                 RSSFeed = Parser.ParseFile(rssFeedFilePath);
             }
 
@@ -145,7 +145,7 @@ namespace gautier.rss.data
             /*Host is valid, check the remainder of the url.*/
             if (InitialCheck && string.IsNullOrEmpty(Host) == false)
             {
-                List<char> ValidChars = new ()
+                List<char> ValidChars = new()
                 {
                     '.',//Dot
                     '-',//Dash
@@ -161,7 +161,7 @@ namespace gautier.rss.data
                     }
                 }
 
-                IsValidUrl = (ValidCharCount == url.Length);
+                IsValidUrl = ValidCharCount == url.Length;
             }
 
             return IsValidUrl;

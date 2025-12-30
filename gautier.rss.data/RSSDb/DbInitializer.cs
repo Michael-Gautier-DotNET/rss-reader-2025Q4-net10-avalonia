@@ -1,5 +1,4 @@
 using System.Data.SQLite;
-using System.IO;
 
 namespace gautier.rss.data.RSSDb
 {
@@ -20,7 +19,7 @@ namespace gautier.rss.data.RSSDb
             // Check if we need to create schema
             bool needsSchema = !File.Exists(dbFilePath);
 
-            using (var connection = new SQLiteConnection($"Data Source={dbFilePath};Version=3;"))
+            using (SQLiteConnection? connection = new($"Data Source={dbFilePath};Version=3;"))
             {
                 connection.Open();
                 Console.WriteLine($"Database opened. State: {connection.State}");
@@ -46,7 +45,7 @@ namespace gautier.rss.data.RSSDb
             Console.WriteLine("Creating Schema...");
 
             // Use a single transaction for all operations
-            using (var transaction = connection.BeginTransaction())
+            using (SQLiteTransaction? transaction = connection.BeginTransaction())
             {
                 try
                 {
@@ -98,7 +97,7 @@ namespace gautier.rss.data.RSSDb
 
         private static void ExecuteNonQuery(SQLiteConnection connection, SQLiteTransaction transaction, string sql)
         {
-            using (var command = new SQLiteCommand(sql, connection, transaction))
+            using (SQLiteCommand? command = new(sql, connection, transaction))
             {
                 command.ExecuteNonQuery();
             }
@@ -112,7 +111,7 @@ namespace gautier.rss.data.RSSDb
                 SELECT COUNT(*) FROM sqlite_master 
                 WHERE type='table' AND name IN ('feeds', 'feeds_articles')";
 
-            using (var command = new SQLiteCommand(checkTables, connection))
+            using (SQLiteCommand? command = new(checkTables, connection))
             {
                 int tableCount = Convert.ToInt32(command.ExecuteScalar());
                 Console.WriteLine($"Found {tableCount} required tables");

@@ -1,5 +1,5 @@
-using System.IO;
 using System.Reflection;
+
 using gautier.rss.data.RSSDb;
 
 namespace gautier.rss.ui.UIData
@@ -9,13 +9,24 @@ namespace gautier.rss.ui.UIData
         private static string GetDatabasePath()
         {
             // Get the directory where the executable is running
-            string executableDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            string? executableDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             return Path.Combine(executableDir, "rss.db");
         }
 
-        internal static string FeedDbFilePath => GetDatabasePath();
+        internal static string FeedSaveDirectoryPath
+        {
+            get => Directory.GetCurrentDirectory();
+        }
 
-        internal static string SQLiteDbConnectionString => SQLUtil.GetSQLiteConnectionString(FeedDbFilePath, 3);
+        internal static string FeedDbFilePath
+        {
+            get => GetDatabasePath();
+        }
+
+        internal static string SQLiteDbConnectionString
+        {
+            get => SQLUtil.GetSQLiteConnectionString(FeedDbFilePath, 3);
+        }
 
         internal static void EnsureDatabaseExists()
         {

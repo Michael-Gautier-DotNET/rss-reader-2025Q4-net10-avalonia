@@ -2,15 +2,7 @@
 {
     public class FeedArticleUnion
     {
-        public Feed FeedHeader
-        {
-            get;
-            set;
-        } = new ();
-        public FeedArticle ArticleDetail
-        {
-            get;
-            set;
-        } = new ();
+        public Feed FeedHeader { get; set; } = new();
+        public FeedArticle ArticleDetail { get; set; } = new();
     }
 }

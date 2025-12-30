@@ -1,20 +1,24 @@
+using System.Collections.ObjectModel;
+using System.Text;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Text;
-using gautier.rss.ui.UIData;
+
 using gautier.rss.data;
+using gautier.rss.ui.UIData;
 
 namespace gautier.rss.ui
 {
     public partial class RSSManagerUI : Window
     {
-        private SortedList<string, Feed> _OriginalFeeds;
-        private ObservableCollection<BindableFeed> _Feeds = new ObservableCollection<BindableFeed>();
-        public ObservableCollection<BindableFeed> Feeds => _Feeds;
+        private SortedList<string, Feed> _OriginalFeeds = new();
+        private ObservableCollection<BindableFeed> _Feeds = new();
+
+        public ObservableCollection<BindableFeed> Feeds
+        {
+            get => _Feeds;
+        }
 
         private BindableFeed CurrentFeed
         {
@@ -24,21 +28,14 @@ namespace gautier.rss.ui
         public RSSManagerUI()
         {
             InitializeComponent();
-            // Set initial window state
-            this.WindowState = WindowState.Maximized;
-            // Initialize data - same as WPF
+            WindowState = WindowState.Maximized;
             FeedDataExchange.RemoveExpiredArticlesFromDatabase(FeedConfiguration.SQLiteDbConnectionString);
             _OriginalFeeds = FeedDataExchange.GetAllFeeds(FeedConfiguration.SQLiteDbConnectionString);
-            // Wait for window to be loaded before setting up UI
-            this.Loaded += OnWindowLoaded;
+            Loaded += OnWindowLoaded;
         }
 
         private void OnWindowLoaded(object sender, RoutedEventArgs e)
         {
-            // Initialize feeds grid
-            LayoutFeedsGrid();
-
-            // Wire up slider value change events
             if (RetrieveLimitHrs != null)
             {
                 RetrieveLimitHrs.PropertyChanged += RetrieveLimitHrs_PropertyChanged;
@@ -49,20 +46,8 @@ namespace gautier.rss.ui
                 RetentionDays.PropertyChanged += RetentionDays_PropertyChanged;
             }
 
-            // Initialize with no feed selected
             ResetInput();
-
-            // Set focus to FeedName
-            if (FeedName != null)
-            {
-                FeedName.Focus();
-            }
-
-            // Wire up events
-            if (FeedsGrid != null)
-            {
-                FeedsGrid.SelectionChanged += FeedsGrid_SelectionChanged;
-            }
+            FeedName.Focus();
 
             if (DeleteButton != null)
             {
@@ -79,21 +64,25 @@ namespace gautier.rss.ui
                 NewButton.Click += NewButton_Click;
             }
 
+            LayoutFeedsGrid();
+
+            if (FeedsGrid != null)
+            {
+                FeedsGrid.SelectionChanged += FeedsGrid_SelectionChanged;
+            }
+
             if (_Feeds.Count > 0)
             {
                 FeedsGrid.SelectedIndex = 0;
             }
 
-            // Unsubscribe to prevent multiple calls
-            this.Loaded -= OnWindowLoaded;
+            Loaded -= OnWindowLoaded;
         }
 
         private void RetrieveLimitHrs_PropertyChanged(object sender, AvaloniaPropertyChangedEventArgs e)
         {
-            // Only update when the Value property changes
             if (e.Property == Slider.ValueProperty && RetrieveLimitHrsValue != null)
             {
-                // Convert to integer since slider has integer steps
                 int value = Convert.ToInt32(RetrieveLimitHrs.Value);
                 RetrieveLimitHrsValue.Text = value.ToString();
             }
@@ -101,10 +90,8 @@ namespace gautier.rss.ui
 
         private void RetentionDays_PropertyChanged(object sender, AvaloniaPropertyChangedEventArgs e)
         {
-            // Only update when the Value property changes
             if (e.Property == Slider.ValueProperty && RetentionDaysValue != null)
             {
-                // Convert to integer since slider has integer steps
                 int value = Convert.ToInt32(RetentionDays.Value);
                 RetentionDaysValue.Text = value.ToString();
             }
@@ -119,7 +106,7 @@ namespace gautier.rss.ui
 
         private BindableFeed ResetInput()
         {
-            BindableFeed BFeed = new BindableFeed();
+            BindableFeed? BFeed = new();
 
             if (FeedName != null)
             {
@@ -141,7 +128,6 @@ namespace gautier.rss.ui
                 RetentionDays.Value = BFeed.RetentionDays;
             }
 
-            // Update value displays
             UpdateValueDisplays();
             return BFeed;
         }
@@ -161,7 +147,7 @@ namespace gautier.rss.ui
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            BindableFeed CFeed = CurrentFeed ?? new BindableFeed();
+            BindableFeed? CFeed = CurrentFeed ?? new BindableFeed();
             bool InputIsValid = CheckInput(CFeed);
 
             if (!InputIsValid)
@@ -169,7 +155,6 @@ namespace gautier.rss.ui
                 return;
             }
 
-            // Update the bindable feed with input values
             CFeed.Name = FeedName.Text;
             CFeed.Url = FeedUrl.Text;
             CFeed.RetrieveLimitHrs = Convert.ToInt32(RetrieveLimitHrs.Value);
@@ -182,18 +167,18 @@ namespace gautier.rss.ui
                 CFeed.LastRetrieved = DateTime.Today.AddDays(-4);
             }
 
-            Feed DbInputFeed = BindableFeed.ConvertFeed(CFeed);
-            Feed UpdatedFeed = FeedDataExchange.UpdateFeedConfigurationInDatabase(
-                                   FeedConfiguration.FeedDbFilePath,
-                                   DbInputFeed
-                               );
+            Feed? DbInputFeed = BindableFeed.ConvertFeed(CFeed);
+            Feed? UpdatedFeed = FeedDataExchange.UpdateFeedConfigurationInDatabase(
+                FeedConfiguration.FeedDbFilePath,
+                DbInputFeed
+            );
             bool InputAndUpdatedFeedsMatch = DbInputFeed.FeedName == UpdatedFeed.FeedName;
 
             if (InputAndUpdatedFeedsMatch)
             {
                 bool Found = false;
 
-                foreach (BindableFeed FeedEntry in _Feeds)
+                foreach (BindableFeed? FeedEntry in _Feeds)
                 {
                     Found = UpdatedFeed.FeedName == FeedEntry.Name;
 
@@ -205,16 +190,14 @@ namespace gautier.rss.ui
 
                 if (!Found)
                 {
-                    // Add new feed to the collection
-                    BindableFeed FeedOutput = BindableFeed.ConvertFeedNarrow(UpdatedFeed);
+                    BindableFeed? FeedOutput = BindableFeed.ConvertFeedNarrow(UpdatedFeed);
                     _Feeds.Add(FeedOutput);
                     FeedsGrid.SelectedItem = FeedOutput;
                 }
 
                 else
                 {
-                    // Update existing feed in the collection
-                    foreach (BindableFeed FeedEntry in _Feeds)
+                    foreach (BindableFeed? FeedEntry in _Feeds)
                     {
                         if (FeedEntry.Name == UpdatedFeed.FeedName)
                         {
@@ -233,14 +216,14 @@ namespace gautier.rss.ui
         private bool CheckInput(BindableFeed feed)
         {
             int ErrorCount = 0;
-            StringBuilder Errors = new StringBuilder();
-            Action<string> DispatchError = (string errorMessage) =>
+            StringBuilder? Errors = new();
+            Action<string>? DispatchError = (string errorMessage) =>
             {
                 Errors.AppendLine(errorMessage);
                 ErrorCount++;
             };
-            string FeedNameText = FeedName.Text;
-            string FeedUrlText = FeedUrl.Text;
+            string? FeedNameText = FeedName.Text;
+            string? FeedUrlText = FeedUrl.Text;
 
             if (string.IsNullOrWhiteSpace(FeedNameText))
             {
@@ -253,11 +236,11 @@ namespace gautier.rss.ui
             }
 
             // Unique Name Validation
-            SortedList<string, int> Names = new SortedList<string, int>();
+            SortedList<string, int>? Names = new();
 
-            foreach (BindableFeed FeedEntry in _Feeds)
+            foreach (BindableFeed? FeedEntry in _Feeds)
             {
-                string EntryFeedName = FeedEntry.Name;
+                string? EntryFeedName = FeedEntry.Name;
 
                 if (Names.ContainsKey(EntryFeedName))
                 {
@@ -281,11 +264,11 @@ namespace gautier.rss.ui
             }
 
             // Unique URL Validation
-            SortedList<string, int> Urls = new SortedList<string, int>();
+            SortedList<string, int>? Urls = new();
 
-            foreach (BindableFeed FeedEntry in _Feeds)
+            foreach (BindableFeed? FeedEntry in _Feeds)
             {
-                string EntryUrl = FeedEntry.Url;
+                string? EntryUrl = FeedEntry.Url;
 
                 if (Urls.ContainsKey(EntryUrl))
                 {
@@ -310,8 +293,8 @@ namespace gautier.rss.ui
 
             // URL Format Validation
             bool IsValidUrl = !string.IsNullOrWhiteSpace(FeedUrlText) &&
-                              (FeedUrlText.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                               FeedUrlText.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+                (FeedUrlText.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                    FeedUrlText.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
 
             if (!IsValidUrl)
             {
@@ -322,13 +305,12 @@ namespace gautier.rss.ui
 
             if (!IsValid)
             {
-                // Show error message - using Avalonia's MessageBox
-                var messageBox = new Window
+                Window? messageBox = new()
                 {
                     Title = "Validation Error",
                     Content = new TextBlock { Text = Errors.ToString() },
                     SizeToContent = SizeToContent.WidthAndHeight,
-                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 };
                 messageBox.ShowDialog(this);
             }
@@ -338,14 +320,14 @@ namespace gautier.rss.ui
 
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
-            BindableFeed CFeed = CurrentFeed;
+            BindableFeed? CFeed = CurrentFeed;
 
             if (CFeed != null && CFeed.Id > 0)
             {
                 bool IsDeleted = FeedDataExchange.RemoveFeedFromDatabase(
-                                     FeedConfiguration.FeedDbFilePath,
-                                     CFeed.Id
-                                 );
+                    FeedConfiguration.FeedDbFilePath,
+                    CFeed.Id
+                );
 
                 if (IsDeleted)
                 {
@@ -366,10 +348,33 @@ namespace gautier.rss.ui
 
         private void LayoutFeedsGrid()
         {
-            // Convert original feeds to bindable feeds
             _Feeds = BindableFeed.ConvertFeeds(_OriginalFeeds);
-            // Set the items source
+
+            // DEBUG: Check what we're binding
+            Console.WriteLine($"DEBUG: Binding {_Feeds.Count} feeds to DataGrid");
+
+            foreach (BindableFeed? feed in _Feeds)
+            {
+                Console.WriteLine($"  - {feed.Name}: {feed.Url}");
+            }
+
+            // DEBUG: Check if DataGrid exists
+            if (FeedsGrid == null)
+            {
+                Console.WriteLine("ERROR: FeedsGrid is null!");
+                return;
+            }
+
+            Console.WriteLine($"DEBUG: FeedsGrid found. Setting ItemsSource...");
+
             FeedsGrid.ItemsSource = _Feeds;
+
+            // DEBUG: Force refresh
+            FeedsGrid.InvalidateVisual();
+            FeedsGrid.InvalidateMeasure();
+            FeedsGrid.InvalidateArrange();
+
+            //Console.WriteLine($"DEBUG: DataGrid should now show {FeedsGrid.ItemsSource.Count()} items");
         }
 
         private void FeedsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -377,7 +382,7 @@ namespace gautier.rss.ui
             // ResetInput has side-effects. It clears the input fields and returns a default instance.
             // Handles cases where changing selected index is not recognized by the Grid.
             // Such a case can be when there are no rows yet.
-            BindableFeed BFeed = CurrentFeed ?? ResetInput();
+            BindableFeed? BFeed = CurrentFeed ?? ResetInput();
 
             if (FeedName != null)
             {

@@ -4,20 +4,20 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         x:Class="gautier.rss.ui.MainWindow"
-        Title="Gautier RSS" 
-        Height="600" 
-        Width="900" 
+        Title="Gautier RSS"
+        Height="600"
+        Width="900"
         SizeToContent="Manual"
         WindowState="Maximized"
         Background="White"
         Initialized="Window_Initialized">
-    
+
     <Grid Name="UIRoot">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        
+
         <!-- Left Panel: Tabs and Headlines -->
         <TabControl Name="ReaderTabs"
                     Grid.Column="0"
@@ -25,7 +25,7 @@
                     Margin="4">
             <!-- TabItems will be added programmatically -->
         </TabControl>
-        
+
         <!-- Right Panel: Article Viewer -->
         <Grid Name="ReaderFeedDetail" Grid.Column="1" Margin="4">
             <Grid.RowDefinitions>
@@ -34,7 +34,7 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            
+
             <!-- Feed Name - Use direct styling since we removed the style resource -->
             <Label Name="ReaderFeedName"
                    Grid.Row="0"
@@ -49,7 +49,7 @@
                    VerticalContentAlignment="Center"
                    Padding="4,4,24,4"
                    Margin="0,0,0,2" />
-            
+
             <!-- Headline - Use direct styling -->
             <Label Name="ReaderHeadline"
                    Grid.Row="1"
@@ -60,13 +60,13 @@
                    FontWeight="SemiBold"
                    Padding="16,16,16,8"
                    Margin="0,0,0,2" />
-            
+
             <!-- Article Content (Text-based) -->
             <ScrollViewer Grid.Row="2"
                           Margin="0,0,0,4">
                 <SelectableTextBlock Name="ReaderArticleText" />
             </ScrollViewer>
-            
+
             <!-- Options Panel - Use direct styling -->
             <StackPanel Name="ReaderOptionsPanel"
                         Grid.Row="3"
@@ -80,10 +80,10 @@
                         Content="View Article"
                         Click="ReaderArticleLaunchButton_Click"
                         Margin="4,0" />
-		<Button Name="ReaderManagerButton"
-			Content="Manage Feeds"
-			Click="ReaderManagerButton_Click"
-			Margin="4,0" />
+                <Button Name="ReaderManagerButton"
+                        Content="Manage Feeds"
+                        Click="ReaderManagerButton_Click"
+                        Margin="4,0" />
             </StackPanel>
         </Grid>
     </Grid>

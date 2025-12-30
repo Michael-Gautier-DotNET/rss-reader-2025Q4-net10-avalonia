@@ -1,61 +1,65 @@
-using Avalonia;
-using System;
-using System.IO;
 using System.Reflection;
+
+using Avalonia;
+
 using gautier.rss.ui.UIData;
 
-namespace gautier.rss.ui;
-
-class Program
+namespace gautier.rss.ui
 {
-    [STAThread]
-    public static void Main(string[] args)
+    internal class Program
     {
-        Console.WriteLine("=== Gautier RSS Avalonia Edition ===");
-        Console.WriteLine($"Executing from: {Assembly.GetExecutingAssembly().Location}");
-        Console.WriteLine($"Current directory: {Environment.CurrentDirectory}");
-
-        try
+        [STAThread]
+        public static void Main(string[] args)
         {
-            // Log the database path before initialization
-            Console.WriteLine($"Database will be created at: {FeedConfiguration.FeedDbFilePath}");
-            Console.WriteLine($"Directory exists: {Directory.Exists(Path.GetDirectoryName(FeedConfiguration.FeedDbFilePath))}");
-            // Initialize database
-            FeedConfiguration.EnsureDatabaseExists();
-            Console.WriteLine("✅ Database initialization completed.");
+            Console.WriteLine("=== Gautier RSS Avalonia Edition ===");
+            Console.WriteLine($"Executing from: {Assembly.GetExecutingAssembly().Location}");
+            Console.WriteLine($"Current directory: {Environment.CurrentDirectory}");
 
-            // Verify the file was created where expected
-            if (File.Exists(FeedConfiguration.FeedDbFilePath))
+            try
             {
-                var fileInfo = new FileInfo(FeedConfiguration.FeedDbFilePath);
-                Console.WriteLine($"✅ Database file created: {fileInfo.FullName}");
-                Console.WriteLine($"✅ File size: {fileInfo.Length} bytes");
-                Console.WriteLine($"✅ Last modified: {fileInfo.LastWriteTime}");
+                // Log the database path before initialization
+                Console.WriteLine($"Database will be created at: {FeedConfiguration.FeedDbFilePath}");
+                Console.WriteLine(
+                    $"Directory exists: {Directory.Exists(Path.GetDirectoryName(FeedConfiguration.FeedDbFilePath))}");
+                // Initialize database
+                FeedConfiguration.EnsureDatabaseExists();
+                Console.WriteLine("✅ Database initialization completed.");
+
+                // Verify the file was created where expected
+                if (File.Exists(FeedConfiguration.FeedDbFilePath))
+                {
+                    FileInfo? fileInfo = new(FeedConfiguration.FeedDbFilePath);
+                    Console.WriteLine($"✅ Database file created: {fileInfo.FullName}");
+                    Console.WriteLine($"✅ File size: {fileInfo.Length} bytes");
+                    Console.WriteLine($"✅ Last modified: {fileInfo.LastWriteTime}");
+                }
+
+                else
+                {
+                    Console.WriteLine("❌ ERROR: Database file was not created!");
+                }
             }
 
-            else
+            catch (Exception ex)
             {
-                Console.WriteLine("❌ ERROR: Database file was not created!");
+                Console.WriteLine($"❌ FATAL: Database initialization failed");
+                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                Environment.Exit(1);
             }
+
+            Console.WriteLine("Starting up ...");
+            // Now start the Avalonia UI
+            BuildAvaloniaApp()
+                .StartWithClassicDesktopLifetime(args);
         }
 
-        catch (Exception ex)
+        public static AppBuilder BuildAvaloniaApp()
         {
-            Console.WriteLine($"❌ FATAL: Database initialization failed");
-            Console.WriteLine($"Error: {ex.Message}");
-            Console.WriteLine($"Stack trace: {ex.StackTrace}");
-            Environment.Exit(1);
+            return AppBuilder.Configure<App>()
+                .UsePlatformDetect()
+                .WithInterFont()
+                .LogToTrace();
         }
-
-        Console.WriteLine("Starting Avalonia UI framework...");
-        // Now start the Avalonia UI
-        BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
     }
-
-    public static AppBuilder BuildAvaloniaApp()
-    => AppBuilder.Configure<App>()
-    .UsePlatformDetect()
-    .WithInterFont()
-    .LogToTrace();
 }

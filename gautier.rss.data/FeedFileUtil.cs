@@ -14,8 +14,8 @@
 
         public static bool CheckSourceFileNewer(string sourceFilePath, string comparisonFilePath)
         {
-            FileInfo SourceFile = new (sourceFilePath);
-            FileInfo ComparisonFile = new (comparisonFilePath);
+            FileInfo SourceFile = new(sourceFilePath);
+            FileInfo ComparisonFile = new(comparisonFilePath);
             bool Newer = SourceFile.LastWriteTimeUtc > ComparisonFile.LastWriteTimeUtc;
             return Newer;
         }

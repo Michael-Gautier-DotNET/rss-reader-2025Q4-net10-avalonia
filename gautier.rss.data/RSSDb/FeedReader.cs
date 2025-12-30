@@ -6,24 +6,31 @@ namespace gautier.rss.data.RSSDb
     public class FeedReader
     {
         private static readonly string _TableName = "feeds";
-        public static string TableName => _TableName;
 
-        public static string[] TableColumnNames => new string[]
+        public static string TableName
         {
-            "id",
-            "feed_name",
-            "feed_url",
-            "last_retrieved",
-            "retrieve_limit_hrs",
-            "retention_days"
-        };
+            get => _TableName;
+        }
+
+        public static string[] TableColumnNames
+        {
+            get => new string[]
+            {
+                "id",
+                "feed_name",
+                "feed_url",
+                "last_retrieved",
+                "retrieve_limit_hrs",
+                "retention_days",
+            };
+        }
 
         public static int CountAllRows(SQLiteConnection sqlConn)
         {
             int Count = 0;
             string CommandText = $"SELECT COUNT(*) FROM {_TableName};";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 Count = Convert.ToInt32(SQLCmd.ExecuteScalar());
             }
@@ -36,7 +43,7 @@ namespace gautier.rss.data.RSSDb
             int Count = 0;
             string CommandText = $"SELECT COUNT(*) FROM {_TableName} WHERE feed_name = @FeedName;";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 SQLCmd.Parameters.AddWithValue("@FeedName", feedName);
                 Count = Convert.ToInt32(SQLCmd.ExecuteScalar());
@@ -50,7 +57,7 @@ namespace gautier.rss.data.RSSDb
             int Count = 0;
             string CommandText = $"SELECT COUNT(*) FROM {_TableName} WHERE id = @id;";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 SQLCmd.Parameters.AddWithValue("@id", id);
                 Count = Convert.ToInt32(SQLCmd.ExecuteScalar());
@@ -73,7 +80,7 @@ namespace gautier.rss.data.RSSDb
 
         internal static void MapSQLParametersToAllTableColumns(SQLiteCommand cmd, Feed FeedHeader, string[] columnNames)
         {
-            foreach (var ColumnName in columnNames)
+            foreach (string? ColumnName in columnNames)
             {
                 string ParamName = $"@{ColumnName}";
                 object? ParamValue = string.Empty;
@@ -118,10 +125,10 @@ namespace gautier.rss.data.RSSDb
 
         public static Feed GetRow(SQLiteConnection sqlConn, int id)
         {
-            Feed FeedEntry = new ();
+            Feed FeedEntry = new();
             string CommandText = $"SELECT * FROM {_TableName} WHERE id = @id;";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 SQLCmd.Parameters.AddWithValue("@id", id);
                 using SQLiteDataReader SQLRowReader = SQLCmd.ExecuteReader();
@@ -138,10 +145,10 @@ namespace gautier.rss.data.RSSDb
 
         public static Feed GetRow(SQLiteConnection sqlConn, string feedName)
         {
-            Feed FeedEntry = new ();
+            Feed FeedEntry = new();
             string CommandText = $"SELECT * FROM {_TableName} WHERE feed_name = @FeedName;";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 SQLCmd.Parameters.AddWithValue("@FeedName", feedName);
                 using SQLiteDataReader SQLRowReader = SQLCmd.ExecuteReader();
@@ -158,10 +165,10 @@ namespace gautier.rss.data.RSSDb
 
         public static List<Feed> GetAllRows(SQLiteConnection sqlConn)
         {
-            List<Feed> Rows = new ();
+            List<Feed> Rows = new();
             string CommandText = $"SELECT * FROM {_TableName};";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 using (SQLiteDataReader SQLRowReader = SQLCmd.ExecuteReader())
                 {
@@ -225,7 +232,7 @@ namespace gautier.rss.data.RSSDb
                 }
             }
 
-            return new ()
+            return new()
             {
                 DbId = Id,
                 FeedName = FeedName,

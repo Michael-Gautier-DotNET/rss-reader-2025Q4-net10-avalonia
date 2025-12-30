@@ -1,37 +1,33 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using System.Text.RegularExpressions;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
-using gautier.rss.ui.UIData;
+
 using gautier.rss.data;
+using gautier.rss.ui.UIData;
 
 namespace gautier.rss.ui
 {
     public partial class MainWindow : Window
     {
-        // Tab management
-        private readonly List<TabItem> _ReaderTabItems = new ();
+        private readonly List<TabItem> _ReaderTabItems = new();
 
-        // Data fields - matching WPF structure
         private bool _FeedsInitialized = false;
         private DateTime _LastExpireCheck = DateTime.Now;
         private SortedList<string, Feed> _Feeds = null;
         private SortedList<string, FeedArticle> _FeedsArticles = null;
         private int _FeedIndex = -1;
 
-        // Timer settings - matching WPF
         private readonly TimeSpan _QuickTimeSpan = TimeSpan.FromSeconds(2.34);
         private readonly TimeSpan _MidTimeSpan = TimeSpan.FromSeconds(21.7);
         private DispatcherTimer _FeedUpdateTimer;
-        private readonly BackgroundWorker _FeedUpdateTask = new ();
+        private readonly BackgroundWorker _FeedUpdateTask = new();
 
         public MainWindow()
         {
@@ -40,10 +36,9 @@ namespace gautier.rss.ui
 
         private void Window_Initialized(object sender, EventArgs e)
         {
-            // Initialize timer exactly as in WPF
-            _FeedUpdateTimer = new DispatcherTimer
+            _FeedUpdateTimer = new()
             {
-                Interval = _QuickTimeSpan
+                Interval = _QuickTimeSpan,
             };
             _FeedUpdateTimer.Tick += UpdateFeedsOnInterval;
             _FeedUpdateTask.DoWork += FeedUpdateTask_DoWork;
@@ -51,7 +46,6 @@ namespace gautier.rss.ui
             _FeedUpdateTimer.Start();
         }
 
-        // HTML-to-Text Conversion Methods - Keep our existing implementation
         private string ConvertHtmlToPlainText(string html)
         {
             if (string.IsNullOrWhiteSpace(html))
@@ -59,20 +53,20 @@ namespace gautier.rss.ui
                 return "No article content available.";
             }
 
-            string text = System.Net.WebUtility.HtmlDecode(html);
+            string? text = System.Net.WebUtility.HtmlDecode(html);
             // Replace common block elements with newlines
             text = text.Replace("</p>", "\n\n")
-                   .Replace("<br>", "\n")
-                   .Replace("<br/>", "\n")
-                   .Replace("<br />", "\n")
-                   .Replace("</div>", "\n")
-                   .Replace("</li>", "\n")
-                   .Replace("</h1>", "\n\n")
-                   .Replace("</h2>", "\n\n")
-                   .Replace("</h3>", "\n\n")
-                   .Replace("</h4>", "\n\n")
-                   .Replace("</h5>", "\n\n")
-                   .Replace("</h6>", "\n\n");
+                .Replace("<br>", "\n")
+                .Replace("<br/>", "\n")
+                .Replace("<br />", "\n")
+                .Replace("</div>", "\n")
+                .Replace("</li>", "\n")
+                .Replace("</h1>", "\n\n")
+                .Replace("</h2>", "\n\n")
+                .Replace("</h3>", "\n\n")
+                .Replace("</h4>", "\n\n")
+                .Replace("</h5>", "\n\n")
+                .Replace("</h6>", "\n\n");
             // Remove all HTML tags
             text = RemoveHtmlTags(text);
             // Clean up whitespace
@@ -89,7 +83,7 @@ namespace gautier.rss.ui
                 return html;
             }
 
-            char[] array = new char[html.Length];
+            char[]? array = new char[html.Length];
             int arrayIndex = 0;
             bool inside = false;
 
@@ -116,30 +110,30 @@ namespace gautier.rss.ui
                 }
             }
 
-            return new string(array, 0, arrayIndex);
+            return new(array, 0, arrayIndex);
         }
 
-        // Tab Management Methods - Updated to use real data
         private void AddRSSTab(string name)
         {
-            var listBox = new ListBox
+            ListBox? listBox = new()
             {
                 Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                FontSize = 12
+                BorderThickness = new(0),
+                FontSize = 12,
             };
+            App.SetDisplayMemberPath(listBox, "HeadlineText");
             listBox.SelectionChanged += Headline_SelectionChanged;
-            var tabItem = new TabItem
+            TabItem? tabItem = new()
             {
                 Header = name,
                 Content = listBox,
-                Padding = new Thickness(10, 4),
+                Padding = new(10, 4),
                 Background = Brushes.OrangeRed,
                 Foreground = Brushes.DarkRed,
                 BorderBrush = Brushes.OrangeRed,
-                BorderThickness = new Thickness(1),
+                BorderThickness = new(1),
                 FontSize = 12,
-                FontWeight = FontWeight.SemiBold
+                FontWeight = FontWeight.SemiBold,
             };
             _ReaderTabItems.Add(tabItem);
             ReaderTabs.Items.Add(tabItem);
@@ -158,7 +152,6 @@ namespace gautier.rss.ui
             return null;
         }
 
-        // Properties - Matching WPF structure
         private bool IsFeedIndexValid
         {
             get => _FeedIndex > -1 && _FeedIndex < _ReaderTabItems.Count;
@@ -179,17 +172,15 @@ namespace gautier.rss.ui
             get => FeedHeadlines?.SelectedItem as FeedArticle;
         }
 
-        // Event Handlers - Updated with WPF logic
         private void ReaderArticleLaunchButton_Click(object sender, RoutedEventArgs e)
         {
-            // Show article in system's web browser - identical to WPF
             if (Article != null && !string.IsNullOrEmpty(Article.ArticleUrl))
             {
-                var url = Article.ArticleUrl;
-                var startInfo = new ProcessStartInfo
+                string? url = Article.ArticleUrl;
+                ProcessStartInfo? startInfo = new()
                 {
                     UseShellExecute = true,
-                    FileName = url
+                    FileName = url,
                 };
 
                 try
@@ -206,9 +197,8 @@ namespace gautier.rss.ui
 
         private void ReaderManagerButton_Click(object sender, RoutedEventArgs e)
         {
-            // Stop any timers and RSS feed article updates - identical to WPF
             _FeedUpdateTimer?.Stop();
-            var managerWindow = new RSSManagerUI();
+            RSSManagerUI? managerWindow = new();
             managerWindow.ShowDialog(this);
             CheckRSSManagerUIUpdates(managerWindow);
             _FeedUpdateTimer?.Start();
@@ -230,10 +220,9 @@ namespace gautier.rss.ui
             ApplyFeed();
         }
 
-        // Article Display - Updated with WPF logic
         private void ApplyArticle(FeedArticle article)
         {
-            string articleText = "No article content available.";
+            string? articleText = "No article content available.";
 
             if (article != null)
             {
@@ -255,7 +244,7 @@ namespace gautier.rss.ui
                 ReaderHeadline.Content = string.Empty;
             }
 
-            string plainText = ConvertHtmlToPlainText(articleText);
+            string? plainText = ConvertHtmlToPlainText(articleText);
             ReaderArticleText.Text = plainText;
         }
 
@@ -263,20 +252,19 @@ namespace gautier.rss.ui
         {
             if (IsFeedIndexValid && ReaderTab != null)
             {
-                string feedName = ReaderTab.Header?.ToString() ?? string.Empty;
+                string? feedName = ReaderTab.Header?.ToString() ?? string.Empty;
                 ReaderFeedName.Content = feedName;
 
                 if (FeedHeadlines != null && FeedHeadlines.Items != null && FeedHeadlines.Items.Count == 0)
                 {
-                    // Load articles from database - matching WPF logic
                     _FeedsArticles = FeedDataExchange.GetFeedArticles(
-                                         FeedConfiguration.SQLiteDbConnectionString,
-                                         feedName
-                                     );
+                        FeedConfiguration.SQLiteDbConnectionString,
+                        feedName
+                    );
 
                     if (_FeedsArticles != null)
                     {
-                        var indexedFeedArticles = new ObservableCollection<FeedArticle>(_FeedsArticles.Values);
+                        ObservableCollection<FeedArticle>? indexedFeedArticles = new(_FeedsArticles.Values);
                         FeedHeadlines.ItemsSource = indexedFeedArticles;
                     }
                 }
@@ -285,7 +273,6 @@ namespace gautier.rss.ui
             ApplyArticle(FeedHeadlines?.SelectedItem as FeedArticle);
         }
 
-        // Feed Update Methods - Matching WPF logic
         private void UpdateFeedsOnInterval(object sender, EventArgs e)
         {
             _FeedUpdateTimer?.Stop();
@@ -309,7 +296,6 @@ namespace gautier.rss.ui
 
             else
             {
-                // Initialize feeds - matching WPF logic
                 FeedDataExchange.RemoveExpiredArticlesFromDatabase(FeedConfiguration.SQLiteDbConnectionString);
                 _Feeds = FeedDataExchange.GetAllFeeds(FeedConfiguration.SQLiteDbConnectionString);
             }
@@ -326,11 +312,10 @@ namespace gautier.rss.ui
 
                 else
                 {
-                    _FeedIndex = (_Feeds != null && _Feeds.Count > 0) ? 0 : -1;
+                    _FeedIndex = _Feeds != null && _Feeds.Count > 0 ? 0 : -1;
                     InitializeFeedConfigurations();
                     ApplyFeed();
                     _FeedsInitialized = true;
-                    // Wire up tab selection changed event - matching WPF
                     ReaderTabs.SelectionChanged += ReaderTabs_SelectionChanged;
                 }
             });
@@ -344,7 +329,7 @@ namespace gautier.rss.ui
                 return;
             }
 
-            foreach (string feedName in _Feeds.Keys)
+            foreach (string? feedName in _Feeds.Keys)
             {
                 AddRSSTab(feedName);
             }
@@ -358,7 +343,7 @@ namespace gautier.rss.ui
         private void CheckRSSManagerUIUpdates(RSSManagerUI ui)
         {
             // Get the updated feeds from the manager
-            ObservableCollection<BindableFeed> ConfiguredFeeds = ui.Feeds;
+            ObservableCollection<BindableFeed>? ConfiguredFeeds = ui.Feeds;
             int ConfiguredFeedCount = ConfiguredFeeds.Count;
             // Update local feeds from database
             _Feeds = FeedDataExchange.GetAllFeeds(FeedConfiguration.SQLiteDbConnectionString);
@@ -366,7 +351,7 @@ namespace gautier.rss.ui
             _ReaderTabItems.Clear();
             ReaderTabs.Items.Clear();
             // Reinitialize feed configurations
-            _FeedIndex = (_Feeds != null && _Feeds.Count > 0) ? 0 : -1;
+            _FeedIndex = _Feeds != null && _Feeds.Count > 0 ? 0 : -1;
             InitializeFeedConfigurations();
 
             if (ReaderTabs.Items.Count > 0)
@@ -383,17 +368,17 @@ namespace gautier.rss.ui
         {
             bool found = false;
             int activeFeedCount = activeFeeds.Count;
-            string configuredFeedName = configuredFeed.Name;
+            string? configuredFeedName = configuredFeed.Name;
             bool hasExistingTabs = ReaderTabs.Items.Count > 0;
 
             for (int feedIndex = 0; feedIndex < activeFeedCount; feedIndex++)
             {
-                string feedName = activeFeeds.Keys[feedIndex];
+                string? feedName = activeFeeds.Keys[feedIndex];
 
                 if (feedName == configuredFeedName)
                 {
-                    TabItem foundTab = FindRSSFeedTab(feedName);
-                    found = (foundTab?.Header?.ToString() == feedName);
+                    TabItem? foundTab = FindRSSFeedTab(feedName);
+                    found = foundTab?.Header?.ToString() == feedName;
 
                     if (found)
                     {
@@ -405,11 +390,11 @@ namespace gautier.rss.ui
             if (!found)
             {
                 AddRSSTab(configuredFeedName);
-                TabItem foundTab = FindRSSFeedTab(configuredFeedName);
+                TabItem? foundTab = FindRSSFeedTab(configuredFeedName);
 
                 if (foundTab != null)
                 {
-                    ListBox articlesUI = foundTab.Content as ListBox;
+                    ListBox? articlesUI = foundTab.Content as ListBox;
 
                     if (!hasExistingTabs && ReaderTabs.Items.Count > 0)
                     {
@@ -421,13 +406,14 @@ namespace gautier.rss.ui
 
                 if (_Feeds != null && !_Feeds.ContainsKey(configuredFeedName))
                 {
-                    Feed referenceFeed = BindableFeed.ConvertFeed(configuredFeed);
+                    Feed? referenceFeed = BindableFeed.ConvertFeed(configuredFeed);
                     _Feeds.Add(configuredFeedName, referenceFeed);
                 }
             }
         }
 
-        private void UpdateFeedNamesFollowingManagementUpdate(SortedList<string, Feed> activeFeeds, BindableFeed configuredFeed)
+        private void UpdateFeedNamesFollowingManagementUpdate(SortedList<string, Feed> activeFeeds,
+            BindableFeed configuredFeed)
         {
             if (_Feeds == null)
             {
@@ -435,23 +421,23 @@ namespace gautier.rss.ui
             }
 
             int activeFeedCount = activeFeeds.Count;
-            string updatedFeedName = configuredFeed.Name;
-            string originalFeedName = configuredFeed.OriginalName;
+            string? updatedFeedName = configuredFeed.Name;
+            string? originalFeedName = configuredFeed.OriginalName;
 
             for (int feedIndex = 0; feedIndex < activeFeedCount; feedIndex++)
             {
-                string feedName = activeFeeds.Keys[feedIndex];
+                string? feedName = activeFeeds.Keys[feedIndex];
 
                 if (originalFeedName == feedName && updatedFeedName != feedName)
                 {
-                    TabItem foundTab = FindRSSFeedTab(feedName);
+                    TabItem? foundTab = FindRSSFeedTab(feedName);
 
                     if (foundTab != null && foundTab.Header?.ToString() == feedName)
                     {
                         foundTab.Header = updatedFeedName;
                     }
 
-                    if (activeFeeds.TryGetValue(feedName, out Feed feedEntry))
+                    if (activeFeeds.TryGetValue(feedName, out Feed? feedEntry))
                     {
                         feedEntry.FeedName = updatedFeedName;
                         activeFeeds.Remove(originalFeedName);
@@ -470,15 +456,15 @@ namespace gautier.rss.ui
                 return;
             }
 
-            SortedList<string, Feed> dbFeeds = FeedDataExchange.GetAllFeeds(FeedConfiguration.SQLiteDbConnectionString);
-            List<string> feedNames = new List<string>(_Feeds.Keys);
+            SortedList<string, Feed>? dbFeeds = FeedDataExchange.GetAllFeeds(FeedConfiguration.SQLiteDbConnectionString);
+            List<string>? feedNames = new(_Feeds.Keys);
 
-            foreach (string feedName in feedNames)
+            foreach (string? feedName in feedNames)
             {
                 if (!dbFeeds.ContainsKey(feedName))
                 {
                     _Feeds.Remove(feedName);
-                    TabItem foundTab = FindRSSFeedTab(feedName);
+                    TabItem? foundTab = FindRSSFeedTab(feedName);
 
                     if (foundTab != null && foundTab.Header?.ToString() == feedName)
                     {
@@ -492,24 +478,38 @@ namespace gautier.rss.ui
         private void DownloadFeeds()
         {
             PruneExpiredArticles();
-            SortedList<string, Feed> dbFeeds = FeedDataExchange.GetAllFeeds(FeedConfiguration.SQLiteDbConnectionString);
+            SortedList<string, Feed>? DbFeeds = FeedDataExchange.GetAllFeeds(FeedConfiguration.SQLiteDbConnectionString);
 
-            foreach (Feed feedEntry in dbFeeds.Values)
+            foreach (Feed? FeedEntry in DbFeeds.Values)
             {
-                // Note: RSSNetClient and FeedFileUtil are not provided, so we'll use simplified logic
-                // In a real implementation, this would download and process RSS feeds
-                // For now, we'll just update the database with existing data
-                // This is a placeholder for the actual RSS download logic
-                // In the WPF version, this would:
-                // 1. Download the RSS XML file
-                // 2. Convert it to tab-delimited format
-                // 3. Import it to the database
-                // For now, we'll just update the articles in the database
-                // This maintains the structure while skipping the actual download
-                // In a full implementation, you would uncomment and use:
-                // string RSSXmlFilePath = RSSNetClient.DownloadFeed(FeedConfiguration.FeedSaveDirectoryPath, FeedEntry);
-                // if (File.Exists(RSSXmlFilePath)) { ... }
+                string? RSSXmlFilePath = RSSNetClient.DownloadFeed(FeedConfiguration.FeedSaveDirectoryPath, FeedEntry);
+
+                if (File.Exists(RSSXmlFilePath))
+                {
+                    string? RSSIntegrationFilePath =
+                        FeedFileUtil.GetRSSTabDelimitedFeedFilePath(FeedConfiguration.FeedSaveDirectoryPath, FeedEntry);
+                    bool RSSXmlFileIsNewer = FeedFileUtil.CheckSourceFileNewer(RSSXmlFilePath, RSSIntegrationFilePath);
+
+                    if (RSSXmlFileIsNewer)
+                    {
+                        List<FeedArticle>? Articles =
+                            FeedFileConverter.TransformXmlFeedToFeedArticles(FeedConfiguration.FeedSaveDirectoryPath,
+                                FeedEntry);
+                        string? RSSTabDelimitedFilePath =
+                            FeedFileConverter.WriteRSSArticlesToFile(FeedConfiguration.FeedSaveDirectoryPath, FeedEntry,
+                                Articles);
+                        bool RSSIntegrationPathIsValid = RSSIntegrationFilePath == RSSTabDelimitedFilePath;
+
+                        if (RSSIntegrationPathIsValid && File.Exists(RSSTabDelimitedFilePath))
+                        {
+                            FeedDataExchange.ImportRSSFeedToDatabase(FeedConfiguration.FeedSaveDirectoryPath,
+                                FeedConfiguration.FeedDbFilePath, FeedEntry);
+                        }
+                    }
+                }
             }
+
+            return;
         }
 
         private void ApplyNewFeeds()
@@ -519,29 +519,29 @@ namespace gautier.rss.ui
                 return;
             }
 
-            List<string> rssFeedNames = new List<string>(_Feeds.Keys);
+            List<string>? rssFeedNames = new(_Feeds.Keys);
 
-            foreach (string feedName in rssFeedNames)
+            foreach (string? feedName in rssFeedNames)
             {
-                SortedList<string, FeedArticle> articles = FeedDataExchange.GetFeedArticles(
-                                                               FeedConfiguration.SQLiteDbConnectionString,
-                                                               feedName
-                                                           );
-                List<string> articleUrls = new List<string>(articles.Keys);
-                TabItem foundTab = FindRSSFeedTab(feedName);
-                ListBox articlesUI = foundTab?.Content as ListBox;
+                SortedList<string, FeedArticle>? articles = FeedDataExchange.GetFeedArticles(
+                    FeedConfiguration.SQLiteDbConnectionString,
+                    feedName
+                );
+                List<string>? articleUrls = new(articles.Keys);
+                TabItem? foundTab = FindRSSFeedTab(feedName);
+                ListBox? articlesUI = foundTab?.Content as ListBox;
 
                 if (articlesUI?.ItemsSource is ObservableCollection<FeedArticle> indexedFeedArticles)
                 {
                     int addedArticleCount = 0;
 
-                    foreach (string articleUrl in articleUrls)
+                    foreach (string? articleUrl in articleUrls)
                     {
                         bool found = ContainsArticleUrl(indexedFeedArticles, articleUrl);
 
                         if (!found)
                         {
-                            FeedArticle article = articles[articleUrl];
+                            FeedArticle? article = articles[articleUrl];
                             indexedFeedArticles.Add(article);
                             addedArticleCount++;
                         }
@@ -558,7 +558,7 @@ namespace gautier.rss.ui
 
         private static bool ContainsArticleUrl(IList<FeedArticle> articles, string articleUrl)
         {
-            foreach (FeedArticle article in articles)
+            foreach (FeedArticle? article in articles)
             {
                 if (string.Equals(article.ArticleUrl, articleUrl, StringComparison.InvariantCultureIgnoreCase))
                 {

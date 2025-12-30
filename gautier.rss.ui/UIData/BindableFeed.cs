@@ -1,8 +1,8 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+
 using Avalonia;
+
 using gautier.rss.data;
 
 namespace gautier.rss.ui.UIData
@@ -41,11 +41,7 @@ namespace gautier.rss.ui.UIData
             set => SetValue(NameProperty, value);
         }
 
-        public string OriginalName
-        {
-            get;
-            set;
-        } = string.Empty;
+        public string OriginalName { get; set; } = string.Empty;
 
         public string Url
         {
@@ -53,11 +49,7 @@ namespace gautier.rss.ui.UIData
             set => SetValue(UrlProperty, value);
         }
 
-        public string OriginalUrl
-        {
-            get;
-            set;
-        } = string.Empty;
+        public string OriginalUrl { get; set; } = string.Empty;
 
         public DateTime LastRetrieved
         {
@@ -79,11 +71,11 @@ namespace gautier.rss.ui.UIData
 
         internal static ObservableCollection<BindableFeed> ConvertFeeds(SortedList<string, Feed> feeds)
         {
-            ObservableCollection<BindableFeed> BFeeds = new ObservableCollection<BindableFeed>();
+            ObservableCollection<BindableFeed>? BFeeds = new();
 
-            foreach (Feed FeedEntry in feeds.Values)
+            foreach (Feed? FeedEntry in feeds.Values)
             {
-                BindableFeed BFeed = ConvertFeed(FeedEntry);
+                BindableFeed? BFeed = ConvertFeed(FeedEntry);
                 BFeeds.Add(BFeed);
             }
 
@@ -92,11 +84,11 @@ namespace gautier.rss.ui.UIData
 
         internal static List<Feed> ConvertFeeds(ObservableCollection<BindableFeed> feeds)
         {
-            List<Feed> DFeeds = new List<Feed>();
+            List<Feed>? DFeeds = new();
 
-            foreach (BindableFeed BFeed in feeds)
+            foreach (BindableFeed? BFeed in feeds)
             {
-                Feed DFeed = ConvertFeed(BFeed);
+                Feed? DFeed = ConvertFeed(BFeed);
                 DFeeds.Add(DFeed);
             }
 
@@ -105,7 +97,7 @@ namespace gautier.rss.ui.UIData
 
         internal static Feed ConvertFeed(BindableFeed feed)
         {
-            return new Feed
+            return new()
             {
                 DbId = feed.Id,
                 FeedName = feed.Name,
@@ -118,7 +110,7 @@ namespace gautier.rss.ui.UIData
 
         internal static BindableFeed ConvertFeed(Feed feed)
         {
-            return new BindableFeed
+            return new()
             {
                 Id = feed.DbId,
                 Name = feed.FeedName,
@@ -133,7 +125,7 @@ namespace gautier.rss.ui.UIData
 
         internal static BindableFeed ConvertFeedNarrow(Feed feed)
         {
-            return new BindableFeed
+            return new()
             {
                 Id = feed.DbId,
                 Name = feed.FeedName,

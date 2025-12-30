@@ -6,26 +6,33 @@ namespace gautier.rss.data.RSSDb
     public class FeedArticleReader
     {
         private static readonly string _TableName = "feeds_articles";
-        public static string TableName => _TableName;
 
-        public static string[] TableColumnNames =>
-        [
-            "id",
-            "feed_name",
-            "headline_text",
-            "article_summary",
-            "article_text",
-            "article_date",
-            "article_url",
-            "row_insert_date_time"
-        ];
+        public static string TableName
+        {
+            get => _TableName;
+        }
+
+        public static string[] TableColumnNames
+        {
+            get =>
+            [
+                "id",
+                "feed_name",
+                "headline_text",
+                "article_summary",
+                "article_text",
+                "article_date",
+                "article_url",
+                "row_insert_date_time",
+            ];
+        }
 
         public static int CountAllRows(SQLiteConnection sqlConn)
         {
             int Count = 0;
             string CommandText = $"SELECT COUNT(*) FROM {_TableName};";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 Count = Convert.ToInt32(SQLCmd.ExecuteScalar());
             }
@@ -38,7 +45,7 @@ namespace gautier.rss.data.RSSDb
             int Count = 0;
             string CommandText = $"SELECT COUNT(*) FROM {_TableName} WHERE feed_name = @FeedName;";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 SQLCmd.Parameters.AddWithValue("@FeedName", feedName);
                 Count = Convert.ToInt32(SQLCmd.ExecuteScalar());
@@ -52,7 +59,7 @@ namespace gautier.rss.data.RSSDb
             int Count = 0;
             string CommandText = $"SELECT COUNT(*) FROM {_TableName} WHERE feed_name = @FeedName AND article_url = @ArticleUrl;";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 SQLCmd.Parameters.AddWithValue("@FeedName", feedName);
                 SQLCmd.Parameters.AddWithValue("@ArticleUrl", articleUrl);
@@ -76,7 +83,7 @@ namespace gautier.rss.data.RSSDb
 
         internal static void MapSQLParametersToAllTableColumns(SQLiteCommand cmd, FeedArticle article, string[] columnNames)
         {
-            foreach (var ColumnName in columnNames)
+            foreach (string? ColumnName in columnNames)
             {
                 string ParamName = $"@{ColumnName}";
                 object? ParamValue = string.Empty;
@@ -129,10 +136,10 @@ namespace gautier.rss.data.RSSDb
 
         public static List<FeedArticle> GetAllRows(SQLiteConnection sqlConn)
         {
-            List<FeedArticle> Rows = new ();
+            List<FeedArticle> Rows = new();
             string CommandText = $"SELECT * FROM {_TableName};";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 using (SQLiteDataReader SQLRowReader = SQLCmd.ExecuteReader())
                 {
@@ -145,10 +152,10 @@ namespace gautier.rss.data.RSSDb
 
         public static List<FeedArticle> GetRows(SQLiteConnection sqlConn, string feedName)
         {
-            List<FeedArticle> Rows = new ();
+            List<FeedArticle> Rows = new();
             string CommandText = $"SELECT * FROM {_TableName} WHERE feed_name = @FeedName;";
 
-            using (SQLiteCommand SQLCmd = new (CommandText, sqlConn))
+            using (SQLiteCommand SQLCmd = new(CommandText, sqlConn))
             {
                 SQLCmd.Parameters.AddWithValue("@FeedName", feedName);
 
@@ -176,7 +183,7 @@ namespace gautier.rss.data.RSSDb
                 string ArticleUrl = string.Empty;
                 string RowInsertDateTime = string.Empty;
 
-                for (var ColI = 0; ColI < ColCount; ColI++)
+                for (int ColI = 0; ColI < ColCount; ColI++)
                 {
                     string ColName = reader.GetName(ColI);
                     object ColValue = reader.GetValue(ColI);
@@ -217,7 +224,7 @@ namespace gautier.rss.data.RSSDb
                     }
                 }
 
-                FeedArticle FeedEntry = new ()
+                FeedArticle FeedEntry = new()
                 {
                     DbId = Id,
                     FeedName = FeedName,

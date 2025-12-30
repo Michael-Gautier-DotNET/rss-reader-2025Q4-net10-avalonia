@@ -1,4 +1,5 @@
-﻿using System.Xml;
+﻿using System.Text;
+using System.Xml;
 
 namespace gautier.rss.data.FeedXml
 {
@@ -18,38 +19,36 @@ namespace gautier.rss.data.FeedXml
         public const string XmlNamespaceAtom1_0 = "http://www.w3.org/2005/Atom";
         public const string XmlNamespaceXml = "http://www.w3.org/XML/1998/namespace";
 
-        private readonly XmlDocument _FeedDocument = new ();
+        private readonly XmlDocument _FeedDocument = new();
         private XDocType _DocType = XDocType.Unknown;
 
         private bool _ProcessingHeader = false;
         private bool _ProcessingEntry = false;
 
         // Future configurable entities
-        private readonly Dictionary<string, string> _customEntities = new ()
+        private readonly Dictionary<string, string> _customEntities = new()
         {
-            { "Uuml", "Ü"
-            }  // Add more entities as needed
+            {
+                "Uuml", "Ü"
+            },// Add more entities as needed
         };
 
         public XDocType DocType
         {
-            get
-            {
-                return _DocType;
-            }
+            get => _DocType;
         }
 
         public XFeed ParseFile(string filePath)
         {
-            XFeed feed = new ();
+            XFeed feed = new();
             // Generate and insert the custom DTD properly
             string dtd = GenerateCustomDTD();
-            string xmlContent = System.IO.File.ReadAllText(filePath);
+            string xmlContent = File.ReadAllText(filePath);
             // Place the DTD directly after the XML declaration
             int declarationEnd = xmlContent.IndexOf("?>") + 2;
             xmlContent = xmlContent.Insert(declarationEnd, dtd);
             // Load the XML file using XmlDocument with the custom DTD
-            _FeedDocument.XmlResolver = null; // Prevent external DTD fetching
+            _FeedDocument.XmlResolver = null;// Prevent external DTD fetching
             _FeedDocument.LoadXml(xmlContent);
             XmlElement? rootNode = _FeedDocument.DocumentElement ?? _FeedDocument.CreateElement("rss");
             ParseNode(rootNode, feed);
@@ -58,10 +57,10 @@ namespace gautier.rss.data.FeedXml
 
         private string GenerateCustomDTD()
         {
-            var dtdBuilder = new System.Text.StringBuilder();
+            StringBuilder? dtdBuilder = new();
             dtdBuilder.AppendLine("<!DOCTYPE rss [");
 
-            foreach (var entity in _customEntities)
+            foreach (KeyValuePair<string, string> entity in _customEntities)
             {
                 dtdBuilder.AppendLine($"<!ENTITY {entity.Key} \"{entity.Value}\">");
             }
@@ -72,7 +71,7 @@ namespace gautier.rss.data.FeedXml
 
         private void ParseNode(XmlElement node, XFeed feed)
         {
-            XArticle Article = feed.Articles.Count > 0 ? feed.Articles.Last() : new ();
+            XArticle Article = feed.Articles.Count > 0 ? feed.Articles.Last() : new();
 
             switch (node.Name)
             {
@@ -228,7 +227,7 @@ namespace gautier.rss.data.FeedXml
                             _ProcessingEntry = true;
                         }
 
-                        Article = new ();
+                        Article = new();
                         feed.Articles.Add(Article);
                     }
                     break;
@@ -259,7 +258,7 @@ namespace gautier.rss.data.FeedXml
                                 {
                                     case "isPermaLink":
                                         {
-                                            Article.GuidIsPermaLink = (node.Value == "true");
+                                            Article.GuidIsPermaLink = node.Value == "true";
                                         }
                                         break;
                                 }

@@ -18,6 +18,6 @@
         ATOM_1_0,
         RSS_0_94,
         ATOM_0_3_NONS,
-        RDF
+        RDF,
     }
 }

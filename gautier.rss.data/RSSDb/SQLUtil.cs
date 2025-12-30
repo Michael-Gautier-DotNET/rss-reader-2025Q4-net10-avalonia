@@ -12,20 +12,20 @@ namespace gautier.rss.data.RSSDb
 
         public static SQLiteConnection OpenSQLiteConnection(string connectionString)
         {
-            SQLiteConnection SQLConn = new (connectionString);
+            SQLiteConnection SQLConn = new(connectionString);
             SQLConn.Open();
             return SQLConn;
         }
 
         internal static StringBuilder CreateSQLInsertCMDText(string tableName, string[] columnNames)
         {
-            StringBuilder ColumnNameSB = new ();
+            StringBuilder ColumnNameSB = new();
             ColumnNameSB.AppendLine($"INSERT INTO {tableName} (");
-            StringBuilder ColumnValuesSB = new ();
+            StringBuilder ColumnValuesSB = new();
 
             for (int ColI = 0; ColI < columnNames.Length; ColI++)
             {
-                var ColumnName = columnNames[ColI];
+                string? ColumnName = columnNames[ColI];
                 string ParamName = $"@{ColumnName}";
                 string Sep = ",";
 
@@ -40,19 +40,19 @@ namespace gautier.rss.data.RSSDb
 
             ColumnNameSB.AppendLine(") VALUES (");
             ColumnValuesSB.AppendLine(");");
-            StringBuilder CommandText = new ();
+            StringBuilder CommandText = new();
             CommandText.Append($"{ColumnNameSB}{ColumnValuesSB};");
             return CommandText;
         }
 
         internal static StringBuilder CreateSQLUpdateCMDText(string tableName, string[] columnNames)
         {
-            StringBuilder ColumnNameSB = new ();
+            StringBuilder ColumnNameSB = new();
             ColumnNameSB.AppendLine($"UPDATE {tableName} SET ");
 
             for (int ColI = 0; ColI < columnNames.Length; ColI++)
             {
-                var ColumnName = columnNames[ColI];
+                string? ColumnName = columnNames[ColI];
                 string ParamName = $"@{ColumnName}";
                 string Sep = ",";
 
@@ -65,21 +65,21 @@ namespace gautier.rss.data.RSSDb
             }
 
             ColumnNameSB.AppendLine(" WHERE ");
-            StringBuilder CommandText = new ();
+            StringBuilder CommandText = new();
             CommandText.Append($"{ColumnNameSB}");
             return CommandText;
         }
 
         internal static string[] StripColumnByName(string columnName, string[] columnNames)
         {
-            List<string> Cols = new (columnNames);
+            List<string> Cols = new(columnNames);
             Cols.Remove(columnName);
             return Cols.ToArray();
         }
 
         internal static string[] StripColumnNames(List<string> columnNamesToRemove, string[] columnNames)
         {
-            List<string> Cols = new (columnNames);
+            List<string> Cols = new(columnNames);
 
             foreach (string ColumnName in columnNamesToRemove)
             {
